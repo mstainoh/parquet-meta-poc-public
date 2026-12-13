@@ -1,7 +1,5 @@
 # Implementar conocimiento de negocio en una base de datos: un caso de uso en minería de litio
 
-*Borrador de Marcelo con correcciones aplicadas (13/12). Sugerencias abiertas: comentarios al margen.*
-
 Conectaste la IA a tu base de datos de química. Le preguntás "cuánto es el litio promedio del campo en 2025, en mg/L", sabés que el número anda por 350, pero el agente te dice que el promedio es 100. ¿Qué pasó? La respuesta más probable: no le diste el contexto adecuado para entender cómo funciona tu tabla: cuáles son las reglas, qué tiene que filtrar, y qué es lo que vos pretendés que diga el número.
 
 En este artículo mostramos un ejemplo práctico y aplicado a la industria: cómo usar un agente para responder preguntas sobre datos estructurados, y cómo mejorar la calidad de respuesta con reglas de negocio que solo conoce quien genera el dato.
