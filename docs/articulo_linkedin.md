@@ -23,7 +23,7 @@ La metadata se construye con archivos de texto (.yaml) para cada tabla. La estru
 
 Como las tablas se generan con un ETL basado en YAML, la metadata se escribe mayormente en el mismo YAML de origen. Un proceso posterior identifica las tablas públicas, extrae su metadata y deja tablas, metadata y un archivo de pre-prompt en una carpeta pública. Los datos se actualizan regularmente, pero la carga de metadata y pre-prompt en la IA se hace una sola vez, salvo que haya tablas nuevas o cambios.
 
-El flujo de una consulta:
+El flujo de una consulta es el siguiente (ver figura):
 
 1. El usuario pide un dato.
 2. El agente lee el pre-prompt y el nivel 1 (índice) de todas las tablas, que contiene nombre y descripción.
