@@ -8,14 +8,13 @@ En este artículo mostramos un ejemplo práctico y aplicado a la industria: cóm
 
 El producto que armamos sirve para consultar datos de subsuelo mediante lenguaje natural. El usuario pide un número o una tabla, la IA genera la query (SQL), la query se usa para obtener los datos a partir de una base de datos. Para este PoC partimos de una arquitectura donde **la IA y los datos NO se comunican**. Hacemos esto por dos razones:
 
-1- En un diseño preliminar, el agente no lee los datos, lo que evita conflictos de gobernanza
+1. En un diseño preliminar, el agente no lee los datos, lo que evita conflictos de gobernanza.
+2. En producción, escribir la consulta y analizar el resultado son pasos separados: el agente que arma la query no necesita cargar datos en su contexto.
 
-2- En producción, escribir la consulta y analizar el resultado son pasos separados: el agente que arma la query no necesita cargar datos en su contexto.
+La arquitectura tiene tres componentes:
 
-Tiene tres componentes:
-
-- **Visor HTML autónomo**, alojado localmente y con base de datos local (DuckDB leyendo archivos parquet), funciona como front y back end.
-- La IA usa la metadata de las tablas, que se entrega junto con las instrucciones del agente, en un proyecto / agente.
+- **Visor HTML autónomo**: corre localmente, con una base de datos local (DuckDB leyendo archivos parquet), y funciona como front y back end.
+- **Metadata de las tablas**: archivos de texto que se le entregan al agente junto con sus instrucciones, en un proyecto o agente.
 - **IA agnóstica**: en este esquema el agente puede usar cualquier modelo en cualquier entorno (ChatGPT, Gemini, Claude, Copilot, etc. personal o corporativo). La IA solo genera la query sobre la base de la metadata de las tablas. Ningún dato se comparte.
 
 La metadata se construye con archivos de texto (.yaml) para cada tabla. La estructura no sigue un estándar formal (como ODCS), sino un contrato propio y simplificado, que se carga por niveles según la consulta:
@@ -26,15 +25,11 @@ Como las tablas se generan con un ETL basado en YAML, la metadata se escribe may
 
 El flujo de una consulta:
 
-1- El usuario pide un dato
-
-2- El agente lee el pre-prompt y el nivel 1 (índice) de todas las tablas, que contiene nombre y descripción.
-
-3- El agente elige las tablas (potencialmente) relevantes a la query por semántica, y lee su nivel 2 (columnas, reglas y caveats)
-
-4- El agente arma y devuelve la query (código) junto con los supuestos y advertencias.
-
-5- El usuario ejecuta la query en el visor (en producción, el mismo agente lo hace)
+1. El usuario pide un dato.
+2. El agente lee el pre-prompt y el nivel 1 (índice) de todas las tablas, que contiene nombre y descripción.
+3. El agente elige las tablas (potencialmente) relevantes a la query por semántica, y lee su nivel 2 (columnas, reglas y caveats).
+4. El agente arma y devuelve la query (código) junto con los supuestos y advertencias.
+5. El usuario ejecuta la query en el visor (en producción, el mismo agente lo hace).
 
 ![Flujo de una consulta: la IA lee metadata, los datos quedan locales](img/flujo.png)
 
@@ -52,18 +47,18 @@ Junto con la query, el agente con caveats devolvió estas notas:
 >
 > Hay tablas de laboratorio interno (TBL\_WELL\_CHEMISTRY) y externo (TBL\_WELL\_CHEMISTRY\_EXT). Uso solo el interno. Si querés unirlas, hay que tener en cuenta el sesgo entre laboratorios.
 
-La diferencia se ve enseguida: con las reglas de negocio el agente entiende sutilezas como "descartar muestras de QA/QC" o "elegir pozos con tipo de fluido salmuera". Las sutilezas pueden cambiar el número de manera grosera. Para el caso "naive", el problema no es el modelo: la query es correcta para lo que el agente sabía.&#32;
+La diferencia se ve enseguida: con las reglas de negocio el agente entiende sutilezas como "descartar muestras de QA/QC" o "elegir pozos con tipo de fluido salmuera". Las sutilezas pueden cambiar el número de manera grosera. Para el caso "naive", el problema no es el modelo: la query es correcta para lo que el agente sabía.
 
 Otros ejemplos:
 
 - El contenido de sulfato en salmuera se puede obtener por titulación (SO4) o por ICP. Los valores difieren por interferencias del método, y uno u otro puede ser más adecuado según la muestra y el propósito.
-- El nivel de agua de un pozo depende de la unidad hidrogeológica en la que está su intervalo filtrante. La instrucción "analizar el nivel piezométrico" no tiene sentido si no está asociado a una unidad hidrogeológica particular
+- El nivel de agua de un pozo depende de la unidad hidrogeológica en la que está su intervalo filtrante. La instrucción "analizar el nivel piezométrico" no tiene sentido si no está asociado a una unidad hidrogeológica particular.
 - La porosidad puede estimarse por distintos métodos (perfilaje, laboratorio, bibliografía), no necesariamente son comparables.
 - La conductividad de la salmuera se informa en mS/cm y la del agua dulce en µS/cm, en columnas separadas: promediarlas juntas da cualquier cosa.
 
 ## Conclusión
 
-Gran parte de lo que hace que un sistema de IA brille o falle es el contexto. El ejemplo deja algo más interesante que una query bien escrita. El agente con contexto no solo responde mejor, sino que además da información relevante que no está explícita en la pregunta (en el ejemplo, que existen dos fuentes de datos). Esa nota viene de la persona responsable de generar el dato, que conoce las reglas de negocio, qué significa cada dato y de dónde sale. La IA la repitió porque alguien se la había contado antes.&#32;
+Gran parte de lo que hace que un sistema de IA brille o falle es el contexto. El ejemplo deja algo más interesante que una query bien escrita. El agente con contexto no solo responde mejor, sino que además da información relevante que no está explícita en la pregunta (en el ejemplo, que existen dos fuentes de datos). Esa nota viene de la persona responsable de generar el dato, que conoce las reglas de negocio, qué significa cada dato y de dónde sale. La IA la repitió porque alguien se la había contado antes.
 
 Esto cambia la manera en la que tratamos la información: además de las políticas de siempre (calidad, seguridad, estructura), también necesitamos pensar en cómo hacemos que un agente pueda entender los datos, las reglas y los cuidados, para responder como nos sirve.
 
