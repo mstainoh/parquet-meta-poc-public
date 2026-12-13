@@ -22,14 +22,7 @@ Tiene tres componentes:
 
 La metadata se construye con archivos de texto (.yaml) para cada tabla. La estructura no sigue un estándar formal (como ODCS), sino un contrato propio y simplificado, que se carga por niveles según la consulta:
 
-*\[IMAGEN: tabla de niveles\]*
-
-| Nivel | Campos | Uso |
-| --- | --- | --- |
-| 1 | Nombre de tabla, descripción resumida, grano | Siempre |
-| 2 | Columnas, reglas (uniques, not nulls, FKs, etc.), caveats, hallazgos del agente | Solo tablas relevantes según el prompt |
-| 3 | Estadísticas de la tabla (forma, máx/mín, conteos, etc.) | Solo consultas específicas (ej. “qué fechas cubre la tabla X”) |
-| 4 | Auditoría y procedencia | Nunca |
+![Niveles de metadata: qué lee el agente y cuándo](img/niveles.png)
 
 Como las tablas se generan con un ETL basado en YAML, la metadata se escribe mayormente en el mismo YAML de origen. Un proceso posterior identifica las tablas públicas, extrae su metadata y deja tablas, metadata y un archivo de pre-prompt en una carpeta pública. Los datos se actualizan regularmente, pero la carga de metadata y pre-prompt en la IA se hace una sola vez, salvo que haya tablas nuevas o cambios.
 
@@ -45,15 +38,13 @@ El flujo de una consulta:
 
 5- El usuario ejecuta la query en el visor (en producción, el mismo agente lo hace)
 
-*\[FIGURA: diagrama de flujo de consulta\]*
+![Flujo de una consulta: la IA lee metadata, los datos quedan locales](img/flujo.png)
 
 La arquitectura hasta acá no tiene nada de especial. El valor real se empieza a ver cuando el agente entiende las reglas semánticas de negocio (caveats, table rules). Muchas de estas reglas no son obvias, y definitivamente no son conocidas por un agente agnóstico.
 
 Ilustramos con un caso simple. Le hicimos la misma pregunta a un agente de IA dos veces: “mostrame el contenido de litio promedio del campo en 2025”. En la primera, el agente tenía acceso a las advertencias (caveats) de las tablas. En la segunda, le indicamos que las ignorara.
 
-*\[IMAGEN 1: query con caveats\]*
-
-*\[IMAGEN 2: query sin caveats\]*
+![Misma pregunta, dos agentes: query con y sin reglas de negocio](img/queries.png)
 
 Junto con la query, el agente con caveats devolvió estas notas:
 
